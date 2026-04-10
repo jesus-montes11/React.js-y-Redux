@@ -1,25 +1,47 @@
-import logo from './logo.svg';
+import { Col } from "antd";
+import Searcher from './Components/Searchers'; 
+import { connect } from "react-redux"; 
 import './App.css';
+import 'antd/dist/reset.css';
+import PokemonList from "./Components/PokemonList";
+import { useEffect } from "react";
+import { getpokemon } from "./api";
+import { setPokemonsActions } from "./actions/pokemons"; 
+function App({ pokemons, setPokemons }) {
 
-function App() {
+  useEffect(() => {
+    const fetchpokemons = async () => {
+      const pokemonsRes = await getpokemon();
+      setPokemons(pokemonsRes);
+    };
+
+    fetchpokemons();
+  }, [setPokemons]);
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <Col span={4} offset={10}>
+        <img 
+          src="https://raw.githubusercontent.com/musartedev/curso-redux/27298f5dd3e37caf2a90a7a82580cd2905fcab31/src/statics/logo.svg" 
+          alt="Logo"
+        />
+      </Col>
+
+      <Col span={8} offset={8}>
+        <Searcher />
+      </Col>
+
+      <PokemonList pokemons={pokemons} />
     </div>
   );
 }
 
-export default App;
+const mapStateToProps = (state) => ({
+  pokemons: state.pokemons,
+});
+
+const mapDispatchToProps = (dispatch) => ({
+  setPokemons: (value) => dispatch(setPokemonsActions(value)),
+});
+
+export default connect(mapStateToProps, mapDispatchToProps)(App);
